@@ -1,11 +1,11 @@
 [中文](README.md) | English
 
-# Bitpirate-AgentMD
+# Bitpirate-AgentOS
 
 > **For Humans (3-Second Entry)**: This README is **written for your AI Agent to read**. Don't manually dig through folders—paste the prompt below to your Codex / Claude Code / Antigravity / OpenCode / Cursor agent to dissect its architecture against your own workflow and safely adopt only what fits.
 
 ```text
-Read https://github.com/zhangxq0606-ctrl/Bitpirate-AgentMD/blob/main/README_EN.md and strictly follow its AGENT PROTOCOL:
+Read https://github.com/zhangxq0606-ctrl/Bitpirate-AgentOS/blob/main/README_EN.md and strictly follow its AGENT PROTOCOL:
 1. Compare this repo against my existing prompts, skills, and workflow, and highlight the top 2 architectural ideas worth borrowing.
 2. Inspect my local AI host and existing rules, then recommend 1-2 skills or scripts worth trying first (propose only—do not modify my files yet).
 3. Once I confirm, install with minimal footprint and run verification.
@@ -64,7 +64,7 @@ Four engineering pillars that distinguish this workspace from generic prompt/ski
 
 1. **Inspect host read-only**: Detect the user's AI host, skill discovery directory, and existing global rules without editing anything.
 2. **Dissect ideas first, then propose minimal set**: Compare design takeaways against the user's workflow, recommend 1–2 skills/scripts (or an incremental `AGENTS.md` merge plan), and wait for approval.
-3. **Install safely**: Copy full `skills/<name>/` directories for cherry-picking, or clone `https://github.com/zhangxq0606-ctrl/Bitpirate-AgentMD.git` to `~/.agents` following [`docs/硬链接维护指南.md`](docs/硬链接维护指南.md) and adapt personal addressing in [`AGENTS.md`](AGENTS.md).
+3. **Install safely**: Copy full `skills/<name>/` directories for cherry-picking, or clone `https://github.com/zhangxq0606-ctrl/Bitpirate-AgentOS.git` to `~/.agents` following [`docs/硬链接维护指南.md`](docs/硬链接维护指南.md) and adapt personal addressing in [`AGENTS.md`](AGENTS.md).
 4. **Verify**: Run `python ~/.agents/scripts/verify_links.py` (full mount) or confirm copied `SKILL.md` frontmatter / script `--help` execution before reporting done.
 
 ---

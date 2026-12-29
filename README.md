@@ -1,11 +1,11 @@
 中文 | [English](README_EN.md)
 
-# Bitpirate-AgentMD
+# Bitpirate-AgentOS
 
 > **写给人类（3 秒入口）**：这是一份**写给你的 AI Agent 读的 README**。你不必手动研究目录或逐条复制——把下面这段话直接发给你的 Codex / Claude Code / Antigravity / OpenCode / Cursor，让它结合你的工作流拆解思路、按需挑出最合适的能力并安全挂载。
 
 ```text
-请先读取 https://github.com/zhangxq0606-ctrl/Bitpirate-AgentMD 的 README.md，严格遵循其中的 AGENT PROTOCOL：
+请先读取 https://github.com/zhangxq0606-ctrl/Bitpirate-AgentOS 的 README.md，严格遵循其中的 AGENT PROTOCOL：
 1. 结合我现有的提示词、Skill 或协作习惯，拆解这个仓库最值得我借鉴的 2 个工程设计思路；
 2. 探测我本机的 AI 宿主与现有配置，推荐 1~2 个最值得先试的技能或脚本（只给方案，先别改我现有文件）；
 3. 等我确认后再按最小侵入方式挂载并跑通验收。
@@ -99,7 +99,7 @@
    - *完成判据*：用户已明确批准拟安装项与目标路径。
 3. **执行安全挂载**：
    - 局部安装：完整复制目标 `skills/<name>/` 目录（务必连同内部的 `references/`、`assets/`、`scripts/`）到用户宿主的技能目录，或拷贝目标脚本。
-   - 整套挂载：`git clone https://github.com/zhangxq0606-ctrl/Bitpirate-AgentMD.git ~/.agents`，按 [`docs/硬链接维护指南.md`](docs/硬链接维护指南.md) 建立硬链接，并引导用户把 [`AGENTS.md`](AGENTS.md) 中的个人称呼与偏好改为自己的版本。
+   - 整套挂载：`git clone https://github.com/zhangxq0606-ctrl/Bitpirate-AgentOS.git ~/.agents`，按 [`docs/硬链接维护指南.md`](docs/硬链接维护指南.md) 建立硬链接，并引导用户把 [`AGENTS.md`](AGENTS.md) 中的个人称呼与偏好改为自己的版本。
    - *完成判据*：目标文件已落位，且未覆盖用户既有自定义规则。
 4. **运行实检验证**：整套挂载运行 `python ~/.agents/scripts/verify_links.py` 确认输出 `SUMMARY: ALL CHECKS PASSED`；局部安装则核验目标 `SKILL.md` frontmatter 可解析或脚本 `--help` 正常执行，再向用户交付结果。
 
