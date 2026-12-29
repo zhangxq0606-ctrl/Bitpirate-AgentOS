@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案对照</title>
+<style>
+  /* 极薄对照壳：零模式开关、鼠标点击为主、整页模式支持 ← → 切稿，F5 原地刷新 */
+  :root {
+    --shell-bg: #f4f3f0;
+    --shell-ink: #1f1e1c;
+    --shell-dim: #7a7872;
+    --shell-line: #e2e0da;
+    --btn-bg: #ffffff;
+    --btn-hover: #faf9f7;
+  }
+  html.dark-shell {
+    --shell-bg: #171716;
+    --shell-ink: #eceae4;
+    --shell-dim: #9a988f;
+    --shell-line: rgba(255, 255, 255, 0.11);
+    --btn-bg: #232321;
+    --btn-hover: #2d2d2a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; background: var(--shell-bg); color: var(--shell-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 顶部极简说明条（仅并排模式显示） */
+  header {
+    padding: 16px 28px 14px; border-bottom: 1px solid var(--shell-line);
+    background: var(--shell-bg);
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .head-text h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+  .head-text p { margin: 4px 0 0; font-size: 12.5px; color: var(--shell-dim); line-height: 1.5; }
+  .head-text p:empty { display: none; }
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .actions button {
+    font: inherit; font-size: 12.5px; padding: 6px 13px; border-radius: 6px; cursor: pointer;
+    background: var(--btn-bg); color: var(--shell-ink); border: 1px solid var(--shell-line);
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .actions button:hover { border-color: var(--shell-dim); background: var(--btn-hover); }
+  .actions button.active { background: var(--shell-ink); color: var(--shell-bg); border-color: var(--shell-ink); }
+  .actions button.flash { border-color: var(--shell-ink); }
+  .action-sep { width: 1px; height: 18px; background: var(--shell-line); margin: 0 2px; }
+
+  /* 整页模式：保持全尺寸仅切 visibility + inert，留住滚动与展开现场 */
+  body.mode-page header { display: none; }
+  body.mode-page { overflow: hidden; }
+  body.mode-page main { position: fixed; inset: 0; }
+  .page-frame {
+    position: fixed; inset: 0; width: 100%; height: 100%; border: 0; margin: 0;
+    visibility: hidden; pointer-events: none; z-index: 1;
+  }
+  .page-frame.current { visibility: visible; pointer-events: auto; z-index: 2; }
+
+  /* 常显中性半透明浮胶囊：浅色/深色原型底上都清晰克制 */
+  .pager {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 100;
+    display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+    background: rgba(24, 24, 23, 0.84); border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .pager button {
+    border: 0; background: transparent; color: rgba(244, 243, 240, 0.74);
+    font: inherit; font-size: 12px; padding: 5px 13px; border-radius: 999px;
+    cursor: pointer; white-space: nowrap; transition: background .15s, color .15s;
+  }
+  .pager button:hover { color: #ffffff; }
+  .pager button.active { background: #f5f4f0; color: #181817; font-weight: 500; }
+
+  /* 并排模式：纯 CSS 响应式栅格，宽屏并排、窄屏自动折行；定宽/手机模式改 flex 居中不拉宽 */
+  body.mode-columns main {
+    display: grid; gap: 22px; padding: 20px 28px 32px;
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  }
+  @media (max-width: 1180px) {
+    body.mode-columns main[data-multi="1"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    body.mode-columns main[data-multi="1"] { grid-template-columns: 1fr; }
+  }
+  body.mode-columns main.fixed-width {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
+  }
+  body.mode-columns main.fixed-width .col-card {
+    flex: 0 0 auto; width: calc(var(--frame-w, 375px) + 2px);
+  }
+  body.mode-columns main.device-mobile .col-card {
+    width: calc(var(--frame-w, 375px) + 16px);
+  }
+  .col-card { min-width: 0; display: flex; flex-direction: column; }
+  .col-title { padding: 0 2px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .col-title strong { font-size: 13.5px; font-weight: 600; color: var(--shell-ink); }
+  .col-title span { font-size: 12px; color: var(--shell-dim); }
+  .col-title span:empty { display: none; }
+  .frame-box { border: 1px solid var(--shell-line); border-radius: 10px; overflow: hidden; }
+  body.mode-columns main.device-mobile .frame-box {
+    border: 8px solid #161615; border-radius: 34px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+  }
+  .frame-box iframe { display: block; border: 0; width: 100%; }
+
+  .empty-msg { padding: 48px 28px; color: var(--shell-dim); font-size: 13.5px; text-align: center; }
+</style>
+</head>
+<body>
+<header id="header">
+  <div class="head-text">
+    <h1 id="docTitle">方案对照</h1>
+    <p id="docDesc"></p>
+  </div>
+  <div class="actions" id="actions"></div>
+</header>
+<main id="main"></main>
+<div class="pager" id="pager" style="display:none"></div>
+
+<script>
+(function () {
+  var main = document.getElementById('main');
+  function showEmpty(msg) {
+    document.body.classList.remove('mode-page');
+    document.body.classList.add('mode-columns');
+    main.style.display = 'block';
+    main.innerHTML = '<p class="empty-msg">' + msg + '</p>';
+  }
+
+  var script = document.createElement('script');
+  script.src = 'config.js';
+  script.onload = function () {
+    if (!window.PREVIEW || typeof window.PREVIEW !== 'object') {
+      showEmpty('config.js 未定义 window.PREVIEW，请检查配置语法。');
+      return;
+    }
+    boot(window.PREVIEW);
+  };
+  script.onerror = function () {
+    showEmpty('缺少 config.js，请参考 config.example.js 编写同目录配置。');
+  };
+  document.body.appendChild(script);
+
+  function boot(cfg) {
+    var items = Array.isArray(cfg.items) ? cfg.items : [];
+    if (cfg.darkShell) document.documentElement.classList.add('dark-shell');
+    if (cfg.title) {
+      document.title = cfg.title;
+      document.getElementById('docTitle').textContent = cfg.title;
+    }
+    document.getElementById('docDesc').textContent = cfg.description || '';
+
+    if (!items.length) {
+      showEmpty('config.js 中的 items 为空，没有可展示的原型方案。');
+      return;
+    }
+
+    var isPage = cfg.layout === 'page';
+    document.body.classList.add(isPage ? 'mode-page' : 'mode-columns');
+
+    if (isPage) {
+      bootPage(items);
+    } else {
+      bootColumns(cfg, items);
+    }
+  }
+
+  function bootPage(items) {
+    var hashNum = parseInt(String(location.hash || '').replace(/^#/, ''), 10);
+    var activeIdx = (hashNum >= 1 && hashNum <= items.length) ? hashNum - 1 : 0;
+
+    var frames = items.map(function (it, i) {
+      var f = document.createElement('iframe');
+      f.className = 'page-frame' + (i === activeIdx ? ' current' : '');
+      f.inert = (i !== activeIdx);
+      f.src = it.file;
+      f.title = it.label || String.fromCharCode(65 + i);
+      main.appendChild(f);
+      return f;
+    });
+
+    if (items.length <= 1) return;
+
+    var pager = document.getElementById('pager');
+    pager.style.display = 'flex';
+    var btns = items.map(function (it, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = it.label || String.fromCharCode(65 + i);
+      if (i === activeIdx) b.classList.add('active');
+      b.addEventListener('click', function () {
+        switchPage(i);
+        b.blur();
+      });
+      pager.appendChild(b);
+      return b;
+    });
+
+    function switchPage(i) {
+      if (i < 0 || i >= items.length || i === activeIdx) return;
+      activeIdx = i;
+      frames.forEach(function (f, k) {
+        f.classList.toggle('current', k === i);
+        f.inert = (k !== i);
+      });
+      btns.forEach(function (b, k) { b.classList.toggle('active', k === i); });
+      try { history.replaceState(null, '', '#' + (i + 1)); } catch (err) {}
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      var t = e.target;
+      if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+      e.preventDefault();
+      var step = e.key === 'ArrowRight' ? 1 : -1;
+      switchPage((activeIdx + step + items.length) % items.length);
+    }, true);
+
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (!d || d.type !== 'preview-key') return;
+      if (d.dir === 'next') switchPage((activeIdx + 1) % items.length);
+      else if (d.dir === 'prev') switchPage((activeIdx - 1 + items.length) % items.length);
+    });
+  }
+
+  function bootColumns(cfg, items) {
+    var isMobile = cfg.device === 'mobile';
+    var frameWidth = Number(cfg.frameWidth) || (isMobile ? 375 : 0);
+    if (frameWidth > 0) {
+      main.classList.add('fixed-width');
+      main.style.setProperty('--frame-w', frameWidth + 'px');
+      if (isMobile) main.classList.add('device-mobile');
+    } else {
+      var cols = Math.max(1, Math.min(items.length, Number(cfg.columns) || items.length));
+      main.style.setProperty('--cols', String(cols));
+      if (cols > 1) main.setAttribute('data-multi', '1');
+    }
+
+    var defaultHeight = Number(cfg.height) || (isMobile ? 760 : 420);
+    var frames = items.map(function (it, i) {
+      var card = document.createElement('div');
+      card.className = 'col-card';
+
+      var title = document.createElement('div');
+      title.className = 'col-title';
+      var st = document.createElement('strong');
+      st.textContent = it.label || String.fromCharCode(65 + i);
+      title.appendChild(st);
+      if (it.note) {
+        var sp = document.createElement('span');
+        sp.textContent = it.note;
+        title.appendChild(sp);
+      }
+
+      var box = document.createElement('div');
+      box.className = 'frame-box';
+      var f = document.createElement('iframe');
+      f.src = it.file;
+      f.title = it.label || String.fromCharCode(65 + i);
+      f.style.height = (Number(it.height) || defaultHeight) + 'px';
+      box.appendChild(f);
+
+      card.appendChild(title);
+      card.appendChild(box);
+      main.appendChild(card);
+      return f;
+    });
+
+    if (!Array.isArray(cfg.actions) || !cfg.actions.length) return;
+
+    var bar = document.getElementById('actions');
+    var toggleBtns = [];
+    var defaultToggleBtn = null;
+    var prevWasToggle = null;
+
+    cfg.actions.forEach(function (act) {
+      var isToggle = Boolean(act.toggle);
+      if (prevWasToggle !== null && prevWasToggle !== isToggle) {
+        var sep = document.createElement('span');
+        sep.className = 'action-sep';
+        bar.appendChild(sep);
+      }
+      prevWasToggle = isToggle;
+
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = act.label;
+      if (isToggle) {
+        toggleBtns.push(b);
+        if (act.active) {
+          b.classList.add('active');
+          defaultToggleBtn = b;
+        }
+      }
+      b.addEventListener('click', function () {
+        var key = act.key || act.label;
+        if (isToggle) {
+          toggleBtns.forEach(function (t) { t.classList.remove('active'); });
+          b.classList.add('active');
+        } else {
+          if (act.reset || key === 'reset') {
+            toggleBtns.forEach(function (t) { t.classList.remove('active'); });
+            if (defaultToggleBtn) defaultToggleBtn.classList.add('active');
+          }
+          b.classList.add('flash');
+          setTimeout(function () { b.classList.remove('flash'); }, 180);
+        }
+        frames.forEach(function (fr) {
+          try { fr.contentWindow.postMessage({ type: 'preview-action', key: key }, '*'); } catch (err) {}
+        });
+      });
+      bar.appendChild(b);
+    });
+  }
+})();
+</script>
+</body>
+</html>

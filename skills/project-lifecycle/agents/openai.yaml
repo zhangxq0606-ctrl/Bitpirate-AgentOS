@@ -1,0 +1,6 @@
+interface:
+  display_name: "项目生命周期"
+  short_description: "立项讨论、初始化打底、结构校验与正常开发交接"
+  default_prompt: "使用 $project-lifecycle 梳理新项目立项或初始化可验证骨架，并在完成后交接正常开发。"
+policy:
+  allow_implicit_invocation: true
