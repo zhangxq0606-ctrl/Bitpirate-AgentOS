@@ -6,3 +6,9 @@ Thumbs.db
 *.tmp
 *.bak
 .tmp/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore

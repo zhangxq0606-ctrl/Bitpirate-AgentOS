@@ -93,7 +93,7 @@ PNG_WARN_BYTES = 300 * 1024
 
 def run_git(repo: Path, args: list[str]) -> tuple[int, str]:
     proc = subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotepath=false", *args],
         cwd=str(repo),
         capture_output=True,
         text=True,
@@ -103,8 +103,26 @@ def run_git(repo: Path, args: list[str]) -> tuple[int, str]:
     return proc.returncode, proc.stdout
 
 
+def read_git_blob_bytes(repo: Path, spec: str) -> bytes | None:
+    proc = subprocess.run(
+        ["git", "show", spec],
+        cwd=str(repo),
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        return None
+    return proc.stdout
+
+
+def normalize_rel_path(rel_path: str) -> str:
+    norm = rel_path.replace("\\", "/")
+    while norm.startswith("./"):
+        norm = norm[2:]
+    return norm.lstrip("/")
+
+
 def is_secret_file_path(rel_path: str) -> str | None:
-    norm = rel_path.replace("\\", "/").lstrip("./")
+    norm = normalize_rel_path(rel_path)
     base = norm.rsplit("/", 1)[-1]
     if base in {".env", ".env.local"}:
         return f"secret env file ({base})"
@@ -121,7 +139,7 @@ def is_forbidden_path(rel_path: str) -> str | None:
     secret_reason = is_secret_file_path(rel_path)
     if secret_reason:
         return secret_reason
-    norm = rel_path.replace("\\", "/").lstrip("./")
+    norm = normalize_rel_path(rel_path)
     base = norm.rsplit("/", 1)[-1]
     if base in FORBIDDEN_BASENAMES:
         return f"forbidden scaffolding/secret file ({base})"
@@ -398,6 +416,50 @@ def main() -> int:
                     warnings.append(f"legacy scaffolding in history: {len(hist_hits)}")
             else:
                 print("[OK]   Branch/tag history has no forbidden scaffolding/secret files")
+
+            # Also scan historical added lines for high-confidence leaked secrets
+            hist_secret_regex = (
+                r"(sk-(ant-|proj-|svcacct-)?[A-Za-z0-9_-]{20,}"
+                r"|AIza[0-9A-Za-z_-]{35}"
+                r"|gh[pousr]_[A-Za-z0-9]{30,}"
+                r"|github_pat_[A-Za-z0-9_]{30,}"
+                r"|AKIA[0-9A-Z]{16}"
+                r"|BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY)"
+            )
+            rc_g, g_out = run_git(
+                repo,
+                ["log", "--branches", "--tags", "-G", hist_secret_regex, "--pretty=format:COMMIT:%h", "--name-only"],
+            )
+            hist_content_hits: list[str] = []
+            if rc_g == 0 and g_out.strip():
+                cand_commits: list[str] = []
+                for ln in g_out.splitlines():
+                    if ln.startswith("COMMIT:"):
+                        cand_commits.append(ln.split(":", 1)[1].strip())
+                for sha in cand_commits[:40]:
+                    rc_p, diff_out = run_git(repo, ["show", "--no-color", "-U0", "--format=", sha])
+                    if rc_p != 0:
+                        continue
+                    cur_file = ""
+                    for dln in diff_out.splitlines():
+                        if dln.startswith("+++ b/"):
+                            cur_file = dln[6:].strip()
+                            continue
+                        if not dln.startswith("+") or dln.startswith("+++"):
+                            continue
+                        if cur_file.endswith(("check_public_repo.py", "export_public.py")) or Path(cur_file).suffix.lower() in TEXT_SKIP_EXTS:
+                            continue
+                        added = dln[1:]
+                        for label, pat in SECRET_PATTERNS:
+                            if pat.search(added):
+                                hist_content_hits.append(f"{sha}:{cur_file} [{label}]")
+            if hist_content_hits:
+                print(f"[FAIL] Suspected secrets found in git commit history ({len(hist_content_hits)}):")
+                for h in hist_content_hits[:20]:
+                    print(f"       - {h}")
+                errors.append(f"secrets in git history: {len(hist_content_hits)}")
+            else:
+                print("[OK]   Branch/tag commit history has no suspected leaked secrets")
         else:
             print("[OK]   No commits yet (history scan skipped)")
 
@@ -407,13 +469,20 @@ def main() -> int:
     privacy_hits: list[str] = []
     internal_hits: list[str] = []
     for rel in files:
-        p = repo / rel
-        if not p.is_file() or p.suffix.lower() in TEXT_SKIP_EXTS:
+        if Path(rel).suffix.lower() in TEXT_SKIP_EXTS:
             continue
-        try:
-            raw = p.read_bytes()
-        except OSError:
-            continue
+        if args.staged:
+            raw = read_git_blob_bytes(repo, f":{rel}")
+            if raw is None:
+                continue
+        else:
+            p = repo / rel
+            if not p.is_file():
+                continue
+            try:
+                raw = p.read_bytes()
+            except OSError:
+                continue
         if len(raw) > 2 * 1024 * 1024 or b"\x00" in raw[:4096]:
             continue
         text = raw.decode("utf-8", errors="replace")
